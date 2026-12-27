@@ -1,0 +1,115 @@
+'use client'
+
+import type { FormEvent } from 'react'
+import { Send } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { WHATSAPP_NUMBER } from './site-data'
+
+const fieldClass =
+  'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/20'
+
+function Field({
+  label,
+  htmlFor,
+  children,
+  full,
+}: {
+  label: string
+  htmlFor: string
+  children: React.ReactNode
+  full?: boolean
+}) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${full ? 'sm:col-span-2' : ''}`}>
+      <label htmlFor={htmlFor} className="text-sm font-medium text-brand">{label}</label>
+      {children}
+    </div>
+  )
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  fullName: 'Full Name',
+  mobile: 'Mobile Number',
+  whatsapp: 'WhatsApp Number',
+  gender: 'Gender',
+  qualification: 'Qualification',
+  experience: 'Experience',
+  subjects: 'Subjects You Teach',
+  classes: 'Classes You Teach',
+  boards: 'Boards You Teach',
+  areas: 'Preferred Teaching Areas',
+  languages: 'Languages Known',
+  timings: 'Available Timings',
+}
+
+export function JoinTutorForm() {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const lines = ['*New Tutor Registration — Narendar Home Tuitions Rampally*', '']
+
+    for (const [key, label] of Object.entries(FIELD_LABELS)) {
+      lines.push(`*${label}:* ${String(data.get(key) || '').trim() || '—'}`)
+    }
+
+    const message = encodeURIComponent(lines.join('\n'))
+    window.location.assign(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Full Name" htmlFor="fullName">
+          <input id="fullName" name="fullName" required placeholder="Your full name" className={fieldClass} />
+        </Field>
+        <Field label="Mobile Number" htmlFor="mobile">
+          <input id="mobile" name="mobile" type="tel" required placeholder="10-digit mobile number" className={fieldClass} />
+        </Field>
+        <Field label="WhatsApp Number" htmlFor="whatsapp">
+          <input id="whatsapp" name="whatsapp" type="tel" required placeholder="10-digit WhatsApp number" className={fieldClass} />
+        </Field>
+        <Field label="Gender" htmlFor="gender">
+          <select id="gender" name="gender" required defaultValue="" className={fieldClass}>
+            <option value="" disabled>Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </Field>
+        <Field label="Qualification" htmlFor="qualification">
+          <input id="qualification" name="qualification" required placeholder="e.g. B.Sc, M.Sc, B.Ed" className={fieldClass} />
+        </Field>
+        <Field label="Experience" htmlFor="experience">
+          <input id="experience" name="experience" required placeholder="e.g. 3 years" className={fieldClass} />
+        </Field>
+        <Field label="Subjects You Teach" htmlFor="subjects" full>
+          <input id="subjects" name="subjects" required placeholder="e.g. Maths, Physics, Chemistry" className={fieldClass} />
+        </Field>
+        <Field label="Classes You Teach" htmlFor="classes">
+          <input id="classes" name="classes" required placeholder="e.g. Classes 6–10, Intermediate" className={fieldClass} />
+        </Field>
+        <Field label="Boards You Teach" htmlFor="boards">
+          <input id="boards" name="boards" required placeholder="e.g. CBSE, ICSE, State Board" className={fieldClass} />
+        </Field>
+        <Field label="Preferred Teaching Areas" htmlFor="areas">
+          <input id="areas" name="areas" required placeholder="e.g. Rampally, Nagaram, ECIL" className={fieldClass} />
+        </Field>
+        <Field label="Languages Known" htmlFor="languages">
+          <input id="languages" name="languages" required placeholder="e.g. English, Hindi, Telugu" className={fieldClass} />
+        </Field>
+        <Field label="Available Timings" htmlFor="timings">
+          <input id="timings" name="timings" required placeholder="e.g. Weekdays 4–8 PM" className={fieldClass} />
+        </Field>
+      </div>
+
+      <div className="mt-6 rounded-xl bg-secondary/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        <span>On submit, your details open in WhatsApp — just press send to complete your registration. Our team will contact you if shortlisted.</span>
+      </div>
+
+      <Button type="submit" nativeButton className="mt-6 h-13 w-full gap-2 rounded-full bg-brand text-base font-semibold text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-10">
+        <Send className="size-4" />
+        Submit via WhatsApp
+      </Button>
+    </form>
+  )
+}
